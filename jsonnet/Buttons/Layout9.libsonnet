@@ -20,8 +20,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9OneButton',
     params: {
       action: { character: '1' },
-      #swipeUp: { action: { symbol: '1' } },
-      swipeUp: { text: '1' },
+      swipeUp: { action: { symbol: '1' } },
+      //swipeUp: { text: '1' },
       longPress: [
         { action: { character: '1' }, selected: true },
       ],
@@ -36,8 +36,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9TwoButton',
     params: {
       action: { character: '2' },
-      #swipeUp: { action: { symbol: '2' } },
-      swipeUp: { text: '2' },
+      swipeUp: { action: { symbol: '2' } },
+      //swipeUp: { text: '2' },
       longPress: [
         { action: { character: 'a' } },
         { action: { character: 'b' } },
@@ -54,8 +54,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9ThreeButton',
     params: {
       action: { character: '3' },
-      #swipeUp: { action: { symbol: '3' } },
-      swipeUp: { text: '3' },
+      swipeUp: { action: { symbol: '3' } },
+      //swipeUp: { text: '3' },
       longPress: [
         { action: { character: 'd' } },
         { action: { character: 'e' } },
@@ -72,8 +72,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9FourButton',
     params: {
       action: { character: '4' },
-      #swipeUp: { action: { symbol: '4' } },
-      swipeUp: { text: '4' },
+      swipeUp: { action: { symbol: '4' } },
+      //swipeUp: { text: '4' },
       longPress: [
         { action: { character: 'g' } },
         { action: { character: 'h' } },
@@ -90,8 +90,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9FiveButton',
     params: {
       action: { character: '5' },
-      #swipeUp: { action: { symbol: '5' } },
-      swipeUp: { text: '5' },
+      swipeUp: { action: { symbol: '5' } },
+      //swipeUp: { text: '5' },
       longPress: [
         { action: { character: 'j' } },
         { action: { character: 'k' } },
@@ -108,8 +108,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9SixButton',
     params: {
       action: { character: '6' },
-      #swipeUp: { action: { symbol: '6' } },
-      swipeUp: { text: '6' },
+      swipeUp: { action: { symbol: '6' } },
+      //swipeUp: { text: '6' },
       longPress: [
         { action: { character: 'm' } },
         { action: { character: 'n' } },
@@ -126,8 +126,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9SevenButton',
     params: {
       action: { character: '7' },
-      #swipeUp: { action: { symbol: '7' } },
-      swipeUp: { text: '7' },
+      swipeUp: { action: { symbol: '7' } },
+      //swipeUp: { text: '7' },
       longPress: [
         { action: { character: 'p' } },
         { action: { character: 'q' } },
@@ -146,8 +146,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9EightButton',
     params: {
       action: { character: '8' },
-      #swipeUp: { action: { symbol: '8' } },
-      swipeUp: { text: '8' },
+      swipeUp: { action: { symbol: '8' } },
+      //swipeUp: { text: '8' },
       longPress: [
         { action: { character: 't' } },
         { action: { character: 'u' } },
@@ -164,8 +164,8 @@ local commonButtons = import './Common.libsonnet';
     name: 't9NineButton',
     params: {
       action: { character: '9' },
-      #swipeUp: { action: { symbol: '9' } },
-      swipeUp: { text: '9' },
+      swipeUp: { action: { symbol: '9' } },
+      //swipeUp: { text: '9' },
       longPress: [
         { action: { character: 'w' } },
         { action: { character: 'x' } },
@@ -218,15 +218,15 @@ local commonButtons = import './Common.libsonnet';
     },
   },
 
-  // 普通状态上滑只显示数字 0；预编辑时保留“次选上屏”动作
+  // 普通状态上滑输入数字 0；预编辑时保留“次选上屏”动作
   spaceButton: {
     name: 'spaceButton',
     params: std.mergePatch(commonButtons.spaceButton.params, {
-      #swipeUp: { action: { symbol: '0' } },
-      swipeUp: { text: '0' },
-      longPress: [
-        { action: { character: '0' }, selected: true },
-      ],
+      swipeUp: { action: { symbol: '0' } },
+      //swipeUp: { text: '0' },
+      //longPress: [
+      //  { action: { character: '0' }, selected: true },
+      //],
     }),
   },
 
