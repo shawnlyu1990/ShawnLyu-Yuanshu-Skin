@@ -209,30 +209,8 @@ functionButton: {
 ```
 上面的配置表示，当监听到“全选”动作时，按键变成“剪切”功能，并且图标变成剪刀图标。当“剪切”动作执行后，按键会自动恢复回“全选”功能。
 
-如果想让按键在监听到某个动作后变成另一个动作，并且锁定这个新动作，可以添加 `lockedNotificationMatchState: true` 属性，例如：
-
-```jsonnet
-functionButton: {
-  name: 'functionButton',
-  params: {
-    action: { shortcut: '#selectText' },
-    systemImageName: 'selection.pin.in.out',
-
-    whenKeyboardAction: [
-      {
-        notificationKeyboardAction: {
-          shortcut: '#selectText'
-        },
-        action: { shortcut: '#cut' },
-        systemImageName: 'scissors',
-
-        # 变成剪切后就一直是剪切，不会自动恢复回全选
-        lockedNotificationMatchState: true,
-      },
-    ],
-  },
-},
-```
+V2 中该状态只匹配最近一次动作；`lockedNotificationMatchState: true` 不再支持。
+若需要持久状态，请使用元书 V2 的 `setSkinState` / `toggleSkinState` 动作与 `states[].when.skinState`。
 
 ### whenRimeOptionChanged 当 Rime 选项打开或关闭时的配置
 

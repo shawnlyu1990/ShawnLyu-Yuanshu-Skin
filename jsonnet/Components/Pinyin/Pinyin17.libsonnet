@@ -138,6 +138,4 @@ local newKeyLayout(isDark=false, isPortrait=true) =
     + basicStyle.newLongPressSymbolsSelectedBackgroundStyle(isDark, extraParams)
     + basicStyle.newButtonAnimation()
     + newKeyLayout(isDark, isPortrait)
-    // Notifications
-    + basicStyle.rimeSchemaChangedNotification
 }

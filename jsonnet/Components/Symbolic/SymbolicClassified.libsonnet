@@ -2,7 +2,6 @@ local symbolicButtons = import '../../Buttons/LayoutSymbolicClassified.libsonnet
 local commonButtons = import '../../Buttons/Common.libsonnet';
 local basicStyle = import '../../Styles/BasicStyle.libsonnet';
 local preedit = import '../Preedit.libsonnet';
-local toolbar = import '../Toolbar.libsonnet';
 local toolbarParams = import '../../Buttons/Toolbar.libsonnet';
 local utils = import '../../Utils/Utils.libsonnet';
 
@@ -45,6 +44,8 @@ local keyboardLayout = {
 
 local newKeyLayout(isDark=false, isPortrait=true, extraParams={}) =
   {
+    toolbarHeight: 0,
+    toolbarStyle: {},
     keyboardHeight: toolbarParams.toolbar.height
       + if isPortrait then commonButtons.keyboardHeight.portrait else commonButtons.keyboardHeight.landscape,
     keyboardStyle: utils.newBackgroundStyle(style=basicStyle.keyboardBackgroundStyleName),
@@ -98,7 +99,6 @@ local newKeyLayout(isDark=false, isPortrait=true, extraParams={}) =
     };
 
     preedit.new(isDark)
-    // + toolbar.new(isDark, isPortrait, 'symbolic')
     + lastRowHStackStyle.style
     + basicStyle.newKeyboardBackgroundStyle(isDark)
     + basicStyle.newAlphabeticButtonBackgroundStyle(isDark, extraParams)

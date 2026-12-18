@@ -46,11 +46,6 @@ local settings = import '../Settings.libsonnet';
       action: 'space',
       systemImageName: 'space',
       center: {x: 0.5, y: 0.5},
-      notification:
-        (if settings.spaceButtonSchemaNameCenter != null then
-          ['rimeSchemaChangedNotification']
-        else []),
-
       whenPreeditChanged: {
         text: settings.spaceButtonComposingText,
         fontSize: fonts.systemButtonTextFontSize,
@@ -114,13 +109,6 @@ local settings = import '../Settings.libsonnet';
         normalColor: colors.systemButtonForegroundColor,
       },
 
-      whenReturnKeyChanged: [
-        {
-          // NOTE: 此通知仅用来更新 enterButton 的前景文字 $returnKeyType
-          //       匹配不上 returnKeyType:[] 中指定的值，就会使用默认的文字 $returnKeyType
-          returnKeyType: [],
-        },
-      ],
     },
   },
 

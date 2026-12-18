@@ -28,11 +28,11 @@ local getFileName(componentName, isPortrait) =
 
 local config = {
   [name]: {
-    iPhone: {
+    phone: {
       portrait: getFileName(name, isPortrait=true),
       landscape: getFileName(name, isPortrait=false),
     },
-    iPad: {
+    pad: {
       portrait: getFileName(name, isPortrait=true),
       landscape: getFileName(name, isPortrait=false),
       floating: getFileName(name, isPortrait=true),
@@ -50,7 +50,7 @@ function(debug=false)
     else
       function(x) std.toString(x);
 {
-  'config.yaml': std.manifestYamlDoc(config, indent_array_in_object=true, quote_keys=false),
+  'config.yaml': std.manifestYamlDoc({ schemaVersion: 2 } + config, indent_array_in_object=true, quote_keys=false),
 }
 // 键盘布局文件: light/dark × portrait/landscape
 + std.foldl(function(acc, x) acc + x, [

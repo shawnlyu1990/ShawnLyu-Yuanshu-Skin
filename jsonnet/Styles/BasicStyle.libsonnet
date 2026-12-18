@@ -564,7 +564,7 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
         'bounds',
         'action',
         'repeatAction',
-        'notification',
+        'states',
       ]
     ),
   },
@@ -624,8 +624,10 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
             [root.name + 'ForegroundStyle']: root.name + 'UppercasedForegroundStyle',
           });
         {
-          [if std.objectHas(uppercasedParams, 'action') then 'uppercasedStateAction']: uppercasedParams.action,
-        } + utils.newForegroundStyle('uppercasedStateForegroundStyle', uppercasedForeground),
+          uppercased: {
+            foregroundStyle: uppercasedForeground,
+          } + utils.extractProperties(uppercasedParams, ['action', 'repeatAction']),
+        },
         reference+: {
           [root.name + 'UppercasedForegroundStyle']: newButtonUppercasedForegroundStyle(root.isDark, root.params, uppercasedParams),
         },
@@ -639,7 +641,9 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
       local capsLockedParams = if hasCapsLockedParams then root.params.capsLocked else {};
       root {
         [root.name]+: {
-          capsLockedStateForegroundStyle: root.name + 'CapsLockedForegroundStyle',
+          capsLocked: {
+            foregroundStyle: root.name + 'CapsLockedForegroundStyle',
+          } + utils.extractProperties(capsLockedParams, ['action', 'repeatAction']),
         },
         reference+: {
           [root.name + 'CapsLockedForegroundStyle']: newButtonCapsLockedForegroundStyle(root.isDark, root.params, capsLockedParams),
@@ -717,21 +721,10 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
     globalNames+: [buttonAnimationName],
   },
 
-  local _BackgroundStyleName(param) =
-    if std.objectHas(param, 'backgroundStyle') then
-      param.backgroundStyle
-    else if std.objectHas(root[root.name], 'backgroundStyle') then
-      root[root.name].backgroundStyle
-    else
-      null,
-
-  // ====== 通知相关的通用辅助函数 ======
-
-  // 从事件参数中提取 swipeUpAction 和 swipeDownAction
-  local _buildSwipeActions(eventParams) = std.prune({
+  local _buildSwipeActions(eventParams) = {
     [if std.objectHas(eventParams, 'swipeUp') && std.objectHas(eventParams.swipeUp, 'action') then 'swipeUpAction']: eventParams.swipeUp.action,
     [if std.objectHas(eventParams, 'swipeDown') && std.objectHas(eventParams.swipeDown, 'action') then 'swipeDownAction']: eventParams.swipeDown.action,
-  }),
+  },
 
   // 构建前景样式名列表（主前景 + 上下划前景）
   local _buildForegroundStyleList(baseForegroundName, suffix, eventParams) =
@@ -753,33 +746,24 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
     [if std.objectHas(eventParams, 'swipeDown') && root.showSwipeDownText then generateSwipeForegroundStyleName(root.name, 'Down')]: generateSwipeForegroundStyleName(root.name, 'Down', suffix),
   },
 
-  // 构建通知对象体（所有事件类型共用的核心结构）
-  // notificationTypeFields: 事件类型特有的字段，如 {notificationType: 'preeditChanged'}
-  // eventParams: 事件参数
-  // foregroundStyleList: 前景样式名列表
-  // extraExtractKeys: 额外需要从 eventParams 中提取的属性名列表
-  // needUpdateHintStyle: 是否需要更新 hintStyle
-  // hintStyleName: hintStyle 名称（仅 needUpdateHintStyle 为 true 时使用）
-  local _buildNotificationBody(notificationTypeFields, eventParams, foregroundStyleList, extraExtractKeys=[], needUpdateHintStyle=false, hintStyleName='') =
-    std.prune(notificationTypeFields + {
-      backgroundStyle: _BackgroundStyleName(eventParams),
+  local _buildOverride(eventParams, foregroundStyleList, needUpdateHintStyle=false, hintStyleName='') =
+    {
       foregroundStyle: foregroundStyleList,
-    })
+    }
     + _buildSwipeActions(eventParams)
-    + utils.extractProperties(eventParams, ['action'] + extraExtractKeys)
-    + utils.extractProperties(root.params, ['bounds'])
+    + utils.extractProperties(eventParams, ['action', 'repeatAction', 'backgroundStyle'])
     + (
       if needUpdateHintStyle then
         { hintStyle: hintStyleName }
       else {}
     ),
 
-  // 构建通知伴随的样式引用（主前景样式 + 上下划前景样式 + 提示样式）
+  // 构建状态覆盖所用的前景与提示样式
   // suffix: 样式名后缀
   // eventParams: 事件参数
   // newForegroundStyle: 前景样式构造函数 (isDark, params, highPriorityParams) => style
   // needUpdateHintStyle: 是否需要生成 hintStyle 引用
-  local _buildNotificationCompanionStyles(suffix, eventParams, newForegroundStyle, needUpdateHintStyle=false) =
+  local _buildOverrideStyles(suffix, eventParams, newForegroundStyle, needUpdateHintStyle=false) =
     {
       [root.name + suffix + 'ForegroundStyle']: newForegroundStyle(root.isDark, root.params, eventParams),
     }
@@ -793,8 +777,6 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
       else {}
     ),
 
-  // ====== 事件处理方法 ======
-
   AddPreeditChangeEvent(newForegroundStyle):
     local isPreeditModeAware = std.objectHas(root.params, 'whenPreeditChanged');
     if !isPreeditModeAware then
@@ -806,21 +788,15 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
       local foregroundList = _buildForegroundStyleList(root.name, suffix, eventParams);
       root {
       [root.name]+: {
-        notification+: [
-          root.name + suffix + 'Notification',
-        ],
-      },
-      reference+: {
-        [root.name + suffix + 'Notification']:
-          _buildNotificationBody(
-            { notificationType: 'preeditChanged' },
+        preediting:
+          _buildOverride(
             eventParams,
             foregroundList,
             needUpdateHintStyle=needUpdateHintStyle,
             hintStyleName=root.name + suffix + 'HintStyle',
           ),
-      }
-      + _buildNotificationCompanionStyles(suffix, eventParams, newForegroundStyle, needUpdateHintStyle),
+      },
+      reference+: _buildOverrideStyles(suffix, eventParams, newForegroundStyle, needUpdateHintStyle),
     },
 
   AddKeyboardActionEvent(newForegroundStyle):
@@ -831,40 +807,32 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
       local keyboardActionParams = root.params.whenKeyboardAction;
       assert std.type(keyboardActionParams) == 'array' : 'whenKeyboardAction 必须是数组类型';
       local needUpdateHintStyle = std.objectHas(root[root.name], 'hintStyle');
-      local oldForegroundStyle = if std.type(root[root.name].foregroundStyle[0]) == 'string' then root[root.name].foregroundStyle else root[root.name].foregroundStyle[0].styleName;
+      local oldForegroundStyle = root[root.name].foregroundStyle;
       root {
       [root.name]+: {
-        notification+: [
-          root.name + 'KeyboardAction'+i+'Notification' for i in std.range(0, std.length(keyboardActionParams) - 1)
-        ]
-      },
-      reference+: {
-        [root.name + 'KeyboardAction'+i+'Notification']:
-          _buildNotificationBody(
-            { notificationType: 'keyboardAction' },
+        states+: [
+          assert !std.get(keyboardActionParams[i], 'lockedNotificationMatchState', false) : 'lockedNotificationMatchState 不支持 v2，请改用皮肤自定义状态';
+          { when: { lastAction: keyboardActionParams[i].notificationKeyboardAction } }
+          + _buildOverride(
             keyboardActionParams[i],
             replaceGivenPairs(oldForegroundStyle, _buildForegroundReplacementMap('KeyboardAction'+i, keyboardActionParams[i])),
-            extraExtractKeys=['lockedNotificationMatchState', 'notificationKeyboardAction'],
             needUpdateHintStyle=needUpdateHintStyle,
             hintStyleName=root.name + 'KeyboardAction'+i+'HintStyle',
           )
-        for i in std.range(0, std.length(keyboardActionParams) - 1)
-      }
-      + std.foldl(
+        for i in std.reverse(std.range(0, std.length(keyboardActionParams) - 1))
+        ],
+      },
+      reference+: std.foldl(
         function(acc, i)
           local suffix = 'KeyboardAction'+i;
-          acc + _buildNotificationCompanionStyles(suffix, keyboardActionParams[i], newForegroundStyle, needUpdateHintStyle),
+          acc + _buildOverrideStyles(suffix, keyboardActionParams[i], newForegroundStyle, needUpdateHintStyle),
         std.range(0, std.length(keyboardActionParams) - 1),
         {}
       ),
     },
 
-  // rime option 变化时生成 notification 及 foreground style
   local _rimeOptionChangedForegroundStyleName(name, rimeOptionName, value) =
     name + rimeOptionName + (if value then 'On' else 'Off') + 'ForegroundStyle',
-
-  local _rimeOptionChangedNotificationName(name, rimeOptionName, value) =
-    name + rimeOptionName + (if value then 'On' else 'Off') + 'Notification',
 
   AddRimeOptionChangeEvent(newForegroundStyle=newAlphabeticButtonForegroundStyle):
     local hasRimeOptionParams = std.objectHas(root.params, 'whenRimeOptionChanged');
@@ -889,40 +857,17 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
       local needUpdateHintStyle = std.objectHas(root[root.name], 'hintStyle');
       root {
         [root.name]+: {
-          foregroundStyle: [
-            {
-              styleName: oldForegroundStyle,
-              conditionKey: 'rime$' + rimeOptionName,
-              conditionValue: !rimeOptionValue,
-            },
-            {
-              styleName: rimeOptionChangedForeground,
-              conditionKey: 'rime$' + rimeOptionName,
-              conditionValue: rimeOptionValue,
-            },
-          ],
-
-          notification: [
-            _rimeOptionChangedNotificationName(root.name, rimeOptionName, rimeOptionValue),
-          ],
-        },
-        reference+: {
-          [_rimeOptionChangedNotificationName(root.name, rimeOptionName, rimeOptionValue)]:
-            _buildNotificationBody(
-              {
-                notificationType: 'rime',
-                rimeNotificationType: 'optionChanged',
-                rimeOptionName: rimeOptionName,
-                rimeOptionValue: rimeOptionValue,
-              },
+          states+: [
+            { when: { rimeOption: rimeOptionName, value: rimeOptionValue } }
+            + _buildOverride(
               rimeOptionParams,
               rimeOptionChangedForeground,
               needUpdateHintStyle=needUpdateHintStyle,
               hintStyleName=root.name + rimeOptionStr + 'HintStyle',
-            )
-            + utils.extractProperties(root[root.name], ['capsLockedStateForegroundStyle', 'uppercasedStateForegroundStyle']),
-        }
-        + {
+            ),
+          ],
+        },
+        reference+: {
           [_rimeOptionChangedForegroundStyleName(root.name, rimeOptionName, rimeOptionValue)]: newForegroundStyle(root.isDark, root.params, rimeOptionParams),
         }
         + {
@@ -935,7 +880,6 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
         ),
       },
 
-  // schema 变化时生成 notification 及 foreground style
   local _rimeSchemaTagetName(schemaChangeParams) =
     if std.objectHas(schemaChangeParams, 'rimeSchemaID') then
       schemaChangeParams.rimeSchemaID
@@ -944,9 +888,6 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
 
   local _rimeSchemaChangedForegroundStyleName(name, schemaTargetName) =
     name + schemaTargetName + 'ForegroundStyle',
-
-  local _rimeSchemaChangedNotificationName(name, schemaTargetName) =
-    name + schemaTargetName + 'Notification',
 
   AddSchemaChangeEvent():
     local hasSchemaChangeParams = std.objectHas(root.params, 'whenRimeSchemaChanged');
@@ -968,26 +909,19 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
       local needUpdateHintStyle = std.objectHas(root[root.name], 'hintStyle');
       root {
         [root.name]+: {
-          notification+: [
-            _rimeSchemaChangedNotificationName(root.name, schemaChangeName),
-          ],
-        },
-        reference+: {
-          [_rimeSchemaChangedNotificationName(root.name, schemaChangeName)]:
-            _buildNotificationBody(
-              {
-                notificationType: 'rime',
-                rimeNotificationType: 'schemaChanged',
-              }
-              + utils.extractProperties(schemaChangeParams, ['rimeSchemaID', 'rimeSchemaName']),
+          states+: [
+            { when: if std.objectHas(schemaChangeParams, 'rimeSchemaID') then
+                { rimeSchema: schemaChangeParams.rimeSchemaID }
+              else { rimeSchemaName: schemaChangeParams.rimeSchemaName } }
+            + _buildOverride(
               schemaChangeParams,
               schemaChangedForeground,
               needUpdateHintStyle=needUpdateHintStyle,
               hintStyleName=root.name + schemaChangeName + 'HintStyle',
-            )
-            + utils.extractProperties(root[root.name], ['capsLockedStateForegroundStyle', 'uppercasedStateForegroundStyle']),
-        }
-        + {
+            ),
+          ],
+        },
+        reference+: {
           [_rimeSchemaChangedForegroundStyleName(root.name, schemaChangeName)]: newAlphabeticButtonForegroundStyle(root.isDark, root.params, schemaChangeParams),
         }
         + {
@@ -1000,7 +934,6 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
         ),
       },
 
-  // 回车键类型变化时生成 notification 及 foreground style
   // whenReturnKeyChanged 是一个数组，每个元素包含：
   //   returnKeyType: [int] 或 int — 要匹配的回车键类型
   //   以及其他通知参数（action, text, systemImageName, backgroundStyle 等）
@@ -1018,29 +951,22 @@ local newButton(name, type='alphabetic', isDark=false, params={}, upHintCenter=s
       local needUpdateHintStyle = std.objectHas(root[root.name], 'hintStyle');
       root {
       [root.name]+: {
-        notification+: [
-          root.name + 'ReturnKeyType'+i+'Notification' for i in std.range(0, std.length(returnKeyParams) - 1)
-        ]
-      },
-      reference+: {
-        [root.name + 'ReturnKeyType'+i+'Notification']:
+        states+: [
           assert std.objectHas(returnKeyParams[i], 'returnKeyType') : 'whenReturnKeyChanged[' + i + '] 必须包含 returnKeyType';
           local returnKeyType = returnKeyParams[i].returnKeyType;
-          _buildNotificationBody(
-            {
-              notificationType: 'returnKeyType',
-              returnKeyType: if std.type(returnKeyType) == 'array' then returnKeyType else [returnKeyType],
-            },
+          { when: { returnKeyType: if std.type(returnKeyType) == 'array' then returnKeyType else [returnKeyType] } }
+          + _buildOverride(
             returnKeyParams[i],
             _buildForegroundStyleList(root.name, 'ReturnKeyType'+i, returnKeyParams[i]),
             needUpdateHintStyle=needUpdateHintStyle,
             hintStyleName=root.name + 'ReturnKeyType'+i+'HintStyle',
           )
-        for i in std.range(0, std.length(returnKeyParams) - 1)
-      }
-      + std.foldl(
+        for i in std.reverse(std.range(0, std.length(returnKeyParams) - 1))
+        ],
+      },
+      reference+: std.foldl(
         function(acc, i)
-          acc + _buildNotificationCompanionStyles('ReturnKeyType'+i, returnKeyParams[i], newForegroundStyle, needUpdateHintStyle),
+          acc + _buildOverrideStyles('ReturnKeyType'+i, returnKeyParams[i], newForegroundStyle, needUpdateHintStyle),
         std.range(0, std.length(returnKeyParams) - 1),
         {}
       ),
@@ -1163,16 +1089,6 @@ local newSpaceButtonForegroundStyle(params, schemaNameText, isDark=false) =
     }
     else {});
 
-local rimeSchemaChangedNotification =
-  {
-    [if settings.spaceButtonSchemaNameCenter != null then 'rimeSchemaChangedNotification']: {
-      notificationType: 'rime',
-      rimeNotificationType: 'schemaChanged',
-      backgroundStyle: alphabeticButtonBackgroundStyleName,
-      foregroundStyle: spaceButtonForegroundStyle,
-    },
-  };
-
 {
   getKeyboardActionText: getKeyboardActionText,
   keyboardBackgroundStyleName: keyboardBackgroundStyleName,
@@ -1223,6 +1139,4 @@ local rimeSchemaChangedNotification =
   newClassifiedCollection: newClassifiedCollection,
   newSubClassifiedCollection: newSubClassifiedCollection,
 
-  // notification
-  rimeSchemaChangedNotification: rimeSchemaChangedNotification,
 }

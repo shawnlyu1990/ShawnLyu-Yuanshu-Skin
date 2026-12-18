@@ -287,6 +287,4 @@ local newKeyLayout(isDark=false, isPortrait=true, keyboardType=KeyboardType.Chin
     + basicStyle.newLongPressSymbolsSelectedBackgroundStyle(isDark, extraParams)
     + basicStyle.newButtonAnimation()
     + newKeyLayout(isDark, isPortrait, keyboardType)
-    // Notifications
-    + basicStyle.rimeSchemaChangedNotification
 }

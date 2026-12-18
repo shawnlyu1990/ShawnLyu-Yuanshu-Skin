@@ -217,6 +217,4 @@ else
     + basicStyle.newLongPressSymbolsSelectedBackgroundStyle(isDark, extraParams)
     + basicStyle.newButtonAnimation()
     + newKeyLayout(isDark, isPortrait)
-    // Notifications
-    + basicStyle.rimeSchemaChangedNotification
 }

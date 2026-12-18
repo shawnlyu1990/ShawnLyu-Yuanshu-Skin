@@ -5,7 +5,7 @@
 
 ## 皮肤简介
 
-本键盘皮肤在「空山素影」皮肤的基础上做了以下自定义修改。以下修改由 Github Copilot & ChatGPT 支持。
+本键盘皮肤在「空山素影」皮肤的基础上做了以下自定义修改，暂定名「空山素影-清韵」。以下修改由 Github Copilot & ChatGPT 支持。
 
 ### 修改 1：工具栏增加【 9 键 / 26 键】切换按钮
 
@@ -75,9 +75,13 @@
 
 ### 修改 9：候选词颜色修改为主题色
 
-将选中的候选词背景框颜色修改为主题色，候选词、序号和注释使用白色加粗字体（但加粗似乎不太明显）。
+将选中的候选词背景框颜色修改为主题色，候选词、序号和注释使用白色加粗字体（但加粗效果似乎不太明显）。
 
 ## 在 iPhone 上安装
+
+> [!caution]
+> 本皮肤使用元书皮肤 Schema V2，需要支持 V2 皮肤的元书版本；不再兼容只支持 V1 的版本。
+> 皮肤说明请参考[元书官方文档](https://ihsiao.com/apps/hamster/v3/docs/guides/skins/v2/migration/)。
 
 1. 下载并解压本仓库的源码。
 2. 在 iPhone 的「文件」App 中，进入「我的 iPhone」→「元书输入法」→ `Skins`，新建一个皮肤文件夹，例如「空山素影」。
@@ -99,6 +103,8 @@ jsonnet -S -m . --tla-code debug=true ./jsonnet/main.jsonnet
 ```
 
 编译会生成 `config.yaml` 以及 `light`、`dark` 目录下的 YAML 文件。
+
+运行 V2 生成与布局检查：`jsonnet tests/skin_v2.jsonnet`。
 
 ## 原皮肤 GitHub 仓库
 
